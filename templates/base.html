@@ -1,0 +1,134 @@
+{% from "_ui.html" import ic %}
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}AI Debate Arena{% endblock %}</title>
+    <script>(function () { var t = localStorage.getItem("theme") || "dark"; if (t === "system") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"; document.documentElement.dataset.theme = t })()</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+            <symbol id="i-home" viewBox="0 0 24 24">
+                <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
+            </symbol>
+            <symbol id="i-clock" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+            </symbol>
+            <symbol id="i-chart" viewBox="0 0 24 24">
+                <path d="M5 20v-8M12 20V5M19 20V9" />
+            </symbol>
+            <symbol id="i-gear" viewBox="0 0 24 24">
+                <path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1" />
+                <circle cx="15" cy="6" r="2" />
+                <circle cx="9" cy="12" r="2" />
+                <circle cx="17" cy="18" r="2" />
+            </symbol>
+            <symbol id="i-plus" viewBox="0 0 24 24">
+                <path d="M12 5v14M5 12h14" />
+            </symbol>
+            <symbol id="i-trophy" viewBox="0 0 24 24">
+                <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3" />
+            </symbol>
+            <symbol id="i-volume" viewBox="0 0 24 24">
+                <path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
+            </symbol>
+            <symbol id="i-play" viewBox="0 0 24 24">
+                <path d="M7 5v14l12-7z" />
+            </symbol>
+            <symbol id="i-pause" viewBox="0 0 24 24">
+                <path d="M8 5v14M16 5v14" />
+            </symbol>
+            <symbol id="i-bolt" viewBox="0 0 24 24">
+                <path d="M13 2 4 14h7l-1 8 9-12h-7z" />
+            </symbol>
+            <symbol id="i-users" viewBox="0 0 24 24">
+                <circle cx="9" cy="8" r="3.5" />
+                <path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6 6 0 0 0-4-5.6" />
+            </symbol>
+            <symbol id="i-check" viewBox="0 0 24 24">
+                <path d="m5 12 5 5L20 7" />
+            </symbol>
+            <symbol id="i-warn" viewBox="0 0 24 24">
+                <path d="M12 3 2 20h20zM12 10v4M12 17.5v.5" />
+            </symbol>
+            <symbol id="i-inbox" viewBox="0 0 24 24">
+                <path d="M3 13h5l1 3h6l1-3h5M5 5h14l2 8v6H3v-6z" />
+            </symbol>
+            <symbol id="i-menu" viewBox="0 0 24 24">
+                <path d="M4 7h16M4 12h16M4 17h16" />
+            </symbol>
+            <symbol id="i-close" viewBox="0 0 24 24">
+                <path d="M6 6l12 12M18 6 6 18" />
+            </symbol>
+            <linearGradient id="clg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#7c5cff" />
+                <stop offset="1" stop-color="#22d3ee" />
+            </linearGradient>
+        </defs>
+    </svg>
+    <div class="app">
+        <aside class="side-nav">
+            <a class="brand" href="/"><span class="logo">{{ ic('bolt') }}</span><span class="brand-name">Debate
+                    Arena</span></a>
+            <nav class="nav" id="nav" aria-label="Main">{% for href,label,icon in
+                [('/','Dashboard','home'),('/history','History','clock'),('/stats','Statistics','chart'),('/settings','Settings','gear')]
+                %}
+                <a class="item {% if request.path==href %}on{% endif %}" href="{{ href }}">{{ ic(icon) }}{{ label
+                    }}</a>{%
+                endfor %}
+            </nav>
+            <div class="side-foot">
+                {% if nav_live %}<a class="livepill {{ 'paused' if nav_live.run_state=='paused' }}"
+                    href="/arena/{{ nav_live.id }}" title="{{ nav_live.topic }}"><i></i><span class="lbl">{{ 'Paused
+                        debate' if
+                        nav_live.run_state=='paused' else 'Live debate' }}</span></a>{% endif %}
+                <a class="btn" href="/new" aria-label="New debate">{{ ic('plus') }}<span class="lbl">New
+                        debate</span></a>
+            </div>
+            <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false"
+                aria-controls="nav"><svg class="ic">
+                    <use href="#i-menu" />
+                </svg></button>
+        </aside>
+        <main>{% block content %}{% endblock %}</main>
+    </div>
+    <script>
+        (function () {
+            var b = document.getElementById('menuBtn'), n = document.getElementById('nav'); if (!b || !n) return;
+            function set(o) {
+                o = !!o;
+                if (n.classList.contains('open') === o) return;
+                n.classList.toggle('open', o);
+                b.setAttribute('aria-expanded', String(o));
+                b.setAttribute('aria-label', o ? 'Close menu' : 'Open menu');
+                var u = b.querySelector('use');
+                if (u) u.setAttribute('href', o ? '#i-close' : '#i-menu');
+            }
+            b.addEventListener('click', function (e) { e.stopPropagation(); set(!n.classList.contains('open')); });
+            n.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
+            document.addEventListener('click', function (e) { if (!n.contains(e.target) && !b.contains(e.target)) set(false); });
+            addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
+            if (window.matchMedia) {
+                var mq = matchMedia('(min-width:901px)');
+                if (mq.addEventListener) mq.addEventListener('change', function () { set(false); });
+                else if (mq.addListener) mq.addListener(function () { set(false); });
+            }
+        })();
+    </script>
+    <script src="{{ url_for('static', filename='avatars.js') }}"></script>
+    <script src="{{ url_for('static', filename='sound.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

@@ -1,0 +1,28 @@
+{# debate cards. expects `debates` (decorated). Optional d.my_role / d.outcome on the agent page #}
+{% from "_ui.html" import ic %}
+{% if not debates %}<div class="panel empty">{{ ic('inbox') }}<h3>No debates yet</h3>
+  <p>Start your first debate and it will appear here with its result.</p><a class="btn" href="/new">{{ ic('plus') }}New
+    debate</a>
+</div>{% else %}
+<div class="dgrid" id="dlist">{% for d in debates %}
+  <a class="glass dcard" href="/arena/{{ d.id }}" data-status="{{ d.label|lower|replace(' ','-') }}"
+    data-text="{{ d.topic|lower }} {{ d.pro_name|lower }} {{ d.con_name|lower }} {{ d.judge_name|lower }}">
+    <div class="meta"><span class="badge {{ d.label|lower|replace(' ','-') }}">{{ d.label }}</span><span>{{
+        d.created_at|fmt }}</span></div>
+    <h3>{{ d.topic }}</h3>
+    <div class="vs"><span class="p"><span data-av="{{ d.pro_name }}" data-size="28"></span><b class="pro">{{ d.pro_name
+          }}</b></span><em>VS</em><span class="p"><span data-av="{{ d.con_name }}" data-size="28"></span><b
+          class="con">{{ d.con_name }}</b></span></div>
+    <div class="outcome">
+      {% if d.my_role %}<span class="chip {{ d.my_role|lower }}">{{ d.my_role }}</span>{% endif %}
+      {% if d.label == 'COMPLETED' %}
+      {% if d.result_type == 'draw' %}<span class="jdg">{{ ic('trophy') }}</span><b>Draw</b>
+      {% else %}<span data-av="{{ d.winner_name }}" data-size="24"></span><b>{{ d.winner_name }} won</b>{% endif %}
+      {% if d.outcome %}<span class="badge">{{ d.outcome }}</span>{% endif %}
+      <span class="sc2">{% if d.final %}{{ d.final[0] }} – {{ d.final[1] }}{% endif %}</span>
+      {% elif d.label == 'LIVE' %}<b>In progress</b><span class="sc2">Watch live →</span>
+      {% elif d.label == 'PAUSED' %}<b>Paused</b><span class="sc2">Resume →</span>
+      {% else %}<b>Not started</b><span class="sc2">Begin →</span>{% endif %}
+    </div>
+  </a>{% endfor %}
+</div>{% endif %}

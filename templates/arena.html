@@ -1,0 +1,60 @@
+{% extends "base.html" %}{% from "_ui.html" import ic %}{% block title %}Live debate{% endblock %}{% block content %}
+<section class="stage" id="stage">
+    <div class="stage-top">
+        <div>
+            <div class="eyebrow">Motion</div>
+            <h1 class="motion">{{ d.topic }}</h1>
+        </div>
+        <div style="text-align:right"><span class="badge" id="badge">…</span>
+            <div style="margin-top:.6rem"><span id="soundHint" hidden>{{ ic('volume') }}Click anywhere to enable
+                    sound</span></div>
+        </div>
+    </div>
+    <div class="arena-grid">
+        <div class="side pro" id="sidePro">
+            <div class="av"><span data-av="{{ d.pro_name }}" data-size="104"></span></div><span
+                class="chip pro">PRO</span>
+            <h3>{{ d.pro_name }}</h3><span class="sp"></span>
+        </div>
+        <div class="center">
+            <div class="side judge" id="sideJudge">
+                <div class="av"><span data-av="{{ d.judge_name }}" data-size="56"></span></div>
+                <div><span class="chip judge">AI JUDGE</span>
+                    <h3>{{ d.judge_name }}</h3><span class="sp"></span>
+                </div>
+            </div>
+            <div class="clockwrap"><svg class="ringsvg" viewBox="0 0 120 120">
+                    <circle class="trk" cx="60" cy="60" r="54" />
+                    <circle class="prg" id="ringP" cx="60" cy="60" r="54" style="stroke-dashoffset:0" />
+                </svg>
+                <div class="clocktxt"><b id="clock">--:--</b><span id="clockNote"></span></div>
+            </div>
+            <div class="phaseblock">
+                <div class="eyebrow">Current phase</div><b id="phase">Loading…</b>
+                <div class="muted small" id="speakerLine"></div>
+            </div>
+            <div class="bar"><i id="bar"></i></div>
+            <div class="muted small" id="stepTxt"></div>
+        </div>
+        <div class="side con" id="sideCon">
+            <div class="av"><span data-av="{{ d.con_name }}" data-size="104"></span></div><span
+                class="chip con">CON</span>
+            <h3>{{ d.con_name }}</h3><span class="sp"></span>
+        </div>
+    </div>
+    <div class="pills" id="pills">{% for p in PHASES %}<span data-p="{{ p }}">{{ p }}</span>{% endfor %}</div>
+    <div class="actions"><button class="btn" id="go" hidden></button></div>
+    <p id="err" class="err" role="alert" style="text-align:center"></p>
+</section>
+<section id="log" class="log" aria-live="polite"></section>
+<section id="result"></section>
+<div class="mini" id="mini" data-on="0" role="status" aria-label="Debate timer"><span class="mdot"></span><b
+        id="miniClock">--:--</b><span id="miniPhase"></span></div>
+{% endblock %}
+{% block scripts %}
+<script>
+    const ID = {{ d.id }};
+    const CRIT = {{ CRITERIA| tojson }};
+    const SEQ = {{ SEQ| tojson }};
+</script>
+<script src="{{ url_for('static', filename='arena.js') }}"></script>{% endblock %}

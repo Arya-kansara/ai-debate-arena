@@ -1,0 +1,52 @@
+{% extends "base.html" %}{% from "_ui.html" import ic %}{% block content %}
+{% if nav_live %}<a class="glass livebanner" href="/arena/{{ nav_live.id }}"><span
+        class="badge {{ 'paused' if nav_live.run_state=='paused' else 'live' }}">{{ 'PAUSED' if
+        nav_live.run_state=='paused' else 'LIVE' }}</span>
+    <strong>{{ nav_live.topic }}</strong><span class="muted">{{ 'Resume it' if nav_live.run_state=='paused' else 'Watch
+        it live' }} →</span></a>{% endif %}
+<section class="hero">
+    <div class="eyebrow">Welcome back</div>
+    <h1>Six minds. One motion.<br>Three seats.</h1>
+    <p>Pick a topic, seat a PRO, a CON and an AI Judge, and watch a timed, scored debate unfold in real time.</p>
+    <a class="btn big" href="/new">{{ ic('plus') }}Start a new debate</a>
+</section>
+<section class="kpis">
+    <div class="glass kpi"><span class="ico">{{ ic('users') }}</span>
+        <div><b>{{ totals.debates }}</b><span>total debates</span></div>
+    </div>
+    <div class="glass kpi"><span class="ico">{{ ic('check') }}</span>
+        <div><b>{{ totals.completed }}</b><span>completed</span></div>
+    </div>
+    <div class="glass kpi"><span class="ico">{{ ic('bolt') }}</span>
+        <div><b>{{ totals.live }}</b><span>live now</span></div>
+    </div>
+    <div class="glass kpi"><span class="ico">{{ ic('trophy') }}</span>
+        <div><b>{{ (perf|sum(attribute='draws')) // 2 }}</b><span>draws</span></div>
+    </div>
+</section>
+<h2>The agents</h2>
+<section class="grid">{% for a in perf %}{% set g = a.wins + a.losses + a.draws %}{% set wr = (a.wins * 100 // g) if g
+    else 0 %}
+    <a class="glass agent" href="/agents/{{ a.agent_id }}" data-agent="{{ a.agent_name }}">
+        <div class="top"><span data-av="{{ a.agent_name }}" data-size="64"></span>
+            <div>
+                <h3>{{ a.agent_name }}</h3><span class="muted small">{{ a.total_debates_participated }} debates</span>
+            </div>
+            <div class="rate"><svg class="ring" viewBox="0 0 80 80">
+                    <circle class="trk" cx="40" cy="40" r="34" />
+                    <circle class="prg" cx="40" cy="40" r="34" stroke-dasharray="213.6"
+                        stroke-dashoffset="{{ 213.6 * (1 - wr/100) }}" />
+                </svg><b>{{ wr if g else '–' }}{{ '%' if g }}</b></div>
+        </div>
+        <div class="wld">{% if g %}<i class="w" style="width:{{ a.wins*100/g }}%"></i><i class="d"
+                style="width:{{ a.draws*100/g }}%"></i><i class="l" style="width:{{ a.losses*100/g }}%"></i>{% endif %}
+        </div>
+        <div class="legend"><span><b>{{ a.wins }}</b> W</span><span><b>{{ a.losses }}</b> L</span><span><b>{{ a.draws
+                    }}</b> D</span><span style="margin-left:auto">judged <b>{{ a.matches_judged }}</b></span></div>
+    </a>{% endfor %}
+</section>
+<h2>Recent debates</h2>{% include "_debates.html" %}
+{% endblock %}
+{% block scripts %}
+<script>document.querySelectorAll('.agent').forEach(c => c.style.setProperty('--c', Avatar.color(c.dataset.agent)))</script>
+{% endblock %}

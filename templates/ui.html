@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% from "_ui.html" import ic %}{% block title %}Statistics{% endblock %}{% block content %}
+<div class="eyebrow">Performance</div>
+<h1>Statistics</h1>
+<div class="panel empty" id="empty" hidden>{{ ic('chart') }}<h3>No results yet</h3>
+    <p>Charts appear once a debate has been completed.</p><a class="btn" href="/new">{{ ic('plus') }}New debate</a>
+</div>
+<section class="grid2" id="charts">
+    <div class="panel">
+        <h3 class="sec">Wins, losses and draws</h3><canvas id="wld"></canvas>
+    </div>
+    <div class="panel">
+        <h3 class="sec">Average total score (out of 100)</h3><canvas id="avg"></canvas>
+    </div>
+    <div class="panel" style="grid-column:1/-1">
+        <h3 class="sec">Judge scores by criterion (% of maximum)</h3><canvas id="crit"
+            style="max-height:420px"></canvas>
+    </div>
+</section>
+<p class="muted small">Scores come from the main judge. Hover a chart for exact values.</p>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+    const MAXES = { logical_reasoning: 20, argument_quality: 20, evidence_facts: 20, rebuttal: 15, communication: 10, confidence: 10, time_management: 5 };
+    Chart.defaults.color = '#8b97ad'; Chart.defaults.borderColor = 'rgba(148,163,184,.16)'; Chart.defaults.font.family = "'IBM Plex Sans',sans-serif";
+    fetch('/api/stats').then(r => r.json()).then(d => {
+        if (!d.averages.length) { document.getElementById('empty').hidden = false; document.getElementById('charts').hidden = true; return }
+        const names = d.performance.map(p => p.agent_name), col = n => Avatar.color(n);
+        new Chart('wld', { type: 'bar', data: { labels: names, datasets: [['wins', '#22c55e'], ['losses', '#f87171'], ['draws', '#94a3b8']].map(([k, c]) => ({ label: k, data: d.performance.map(p => p[k]), backgroundColor: c, borderRadius: 4 })) }, options: { scales: { x: { stacked: true }, y: { stacked: true, ticks: { precision: 0 } } } } });
+        new Chart('avg', { type: 'bar', data: { labels: d.averages.map(a => a.name), datasets: [{ label: 'avg score', data: d.averages.map(a => a.avg_total), backgroundColor: d.averages.map(a => col(a.name)), borderRadius: 8 }] }, options: { plugins: { legend: { display: false } }, scales: { y: { min: 0, max: 100 } } } });
+        new Chart('crit', { type: 'radar', data: { labels: Object.keys(MAXES).map(k => k.replace('_', ' ')), datasets: d.averages.map(a => ({ label: a.name, data: Object.keys(MAXES).map(k => Math.round(100 * a[k] / MAXES[k])), borderColor: col(a.name), backgroundColor: col(a.name) + '22', pointRadius: 2 })) }, options: { scales: { r: { min: 0, max: 100, ticks: { display: false } } } } });
+    });
+</script>{% endblock %}

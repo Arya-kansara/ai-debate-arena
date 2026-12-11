@@ -1,0 +1,48 @@
+{% extends "base.html" %}{% from "_ui.html" import ic %}{% block title %}{{ a.agent_name }}{% endblock %}{% block
+content %}
+{% set g = a.wins + a.losses + a.draws %}
+<a class="muted small" href="/">← Dashboard</a>
+<section class="glass panel agent-hero"><span data-av="{{ a.agent_name }}" data-size="110"></span>
+    <div>
+        <div class="eyebrow">AI agent</div>
+        <h1>{{ a.agent_name }}</h1>
+        <p class="muted" style="margin:0">Any agent can take any seat: PRO, CON or Judge, decided per debate.</p>
+    </div>
+</section>
+<div class="stat4">
+    <div><b>{{ a.total_debates_participated }}</b><span>debates</span></div>
+    <div><b>{{ a.wins }}</b><span>wins</span></div>
+    <div><b>{{ a.losses }}</b><span>losses</span></div>
+    <div><b>{{ a.draws }}</b><span>draws</span></div>
+    <div><b>{{ (a.wins*100//g) if g else '–' }}{{ '%' if g }}</b><span>win rate</span></div>
+    <div><b>{{ a.matches_judged }}</b><span>judged</span></div>
+</div>
+<section class="grid2">
+    <div class="panel">
+        <h3 class="sec">Average judge scores</h3>
+        {% if avg %}{% for k,label,mx in CRITERIA %}<div class="hbar"><span>{{ label }}</span>
+            <div class="t"><i style="width:{{ (avg[k]|float)/mx*100 }}%"></i></div><b>{{ avg[k] }}</b>
+        </div>{% endfor %}
+        <p class="muted small">Overall average: <b>{{ avg.avg_total }}</b> / 100</p>{% else %}<p class="muted">Scores
+            appear after this agent speaks in a completed debate.</p>{% endif %}
+    </div>
+    <div class="panel">
+        <h3 class="sec">Participation</h3>
+        <div class="hbar"><span>As PRO</span>
+            <div class="t"><i
+                    style="width:{{ (a.pro_participation*100//a.total_debates_participated) if a.total_debates_participated else 0 }}%"></i>
+            </div><b>{{ a.pro_participation }}</b>
+        </div>
+        <div class="hbar"><span>As CON</span>
+            <div class="t"><i
+                    style="width:{{ (a.con_participation*100//a.total_debates_participated) if a.total_debates_participated else 0 }}%"></i>
+            </div><b>{{ a.con_participation }}</b>
+        </div>
+        <div class="hbar"><span>As Judge</span>
+            <div class="t"><i style="width:{{ 100 if a.matches_judged else 0 }}%"></i></div><b>{{ a.matches_judged
+                }}</b>
+        </div>
+    </div>
+</section>
+<h2>Debate history</h2>{% include "_debates.html" %}
+{% endblock %}

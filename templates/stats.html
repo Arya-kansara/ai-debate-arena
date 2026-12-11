@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block title %}Statistics{% endblock %}{% block content %}
+<h1>Statistics</h1>
+<section class="grid2">
+    <div class="panel">
+        <h3>Wins, losses and draws</h3>
+        <div class="chartbox"><canvas id="wld"></canvas></div>
+    </div>
+    <div class="panel">
+        <h3>Average judge score per criterion (% of max)</h3>
+        <div class="chartbox tall"><canvas id="crit"></canvas></div>
+    </div>
+</section>
+<p class="muted small">Scores come from the main judge only. Charts fill in once debates are completed.</p>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+    const MAXES = { logical_reasoning: 20, argument_quality: 20, evidence_facts: 20, rebuttal: 15, communication: 10, confidence: 10, time_management: 5 };
+    const COL = ['#f5a524', '#5b9cff', '#c4b5fd', '#5eead4', '#fb7185', '#a3e635'];
+    Chart.defaults.color = '#8b94a3'; Chart.defaults.borderColor = '#262d38';
+    fetch('/api/stats').then(r => r.json()).then(d => {
+        const names = d.performance.map(p => p.agent_name);
+        new Chart('wld', { type: 'bar', data: { labels: names, datasets: [['wins', '#4ade80'], ['losses', '#fb7185'], ['draws', '#8b94a3']].map(([k, c]) => ({ label: k, data: d.performance.map(p => p[k]), backgroundColor: c })) }, options: { scales: { x: { stacked: true }, y: { stacked: true, ticks: { precision: 0 } } } } });
+        new Chart('crit', { type: 'radar', data: { labels: Object.keys(MAXES).map(k => k.replace('_', ' ')), datasets: d.averages.map((a, i) => ({ label: a.name, data: Object.keys(MAXES).map(k => Math.round(100 * a[k] / MAXES[k])), borderColor: COL[i % 6], backgroundColor: COL[i % 6] + '22' })) }, options: { scales: { r: { min: 0, max: 100, ticks: { display: false } } } } });
+    });
+</script>{% endblock %}

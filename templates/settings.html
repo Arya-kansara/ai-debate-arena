@@ -1,0 +1,84 @@
+{% extends "base.html" %}{% from "_ui.html" import ic %}{% block title %}Settings{% endblock %}{% block content %}
+<div class="eyebrow">Preferences</div>
+<h1>Settings</h1>
+<section class="grid2">
+    <div class="panel">
+        <h3 class="sec">{{ ic('volume') }} Sound effects</h3>
+        <div class="setrow">
+            <div><b>Sound effects</b><small>Start bell, round chimes and the winner announcement.</small></div><label
+                class="switch"><input type="checkbox" id="sOn" aria-label="Sound effects"><i></i></label>
+        </div>
+        <div class="setrow">
+            <div style="flex:1"><b>Volume</b><small id="volTxt"></small><input type="range" id="sVol" min="0" max="100"
+                    step="5" aria-label="Volume"></div>
+        </div>
+        <div class="previews"><button class="btn ghost" data-snd="start">{{ ic('play') }}Start bell</button><button
+                class="btn ghost" data-snd="round">{{ ic('play') }}Round complete</button><button class="btn ghost"
+                data-snd="win">{{ ic('play') }}Winner</button><button class="btn ghost" data-snd="draw">{{ ic('play')
+                }}Draw</button></div>
+        <p class="muted small">Sounds play only while a debate is open on screen, and only once per event. Your browser
+            may need one click on the page before it allows audio.</p>
+    </div>
+    <div class="panel">
+        <h3 class="sec">Debate preferences</h3>
+        <p class="muted small">Saved on this device.</p>
+        <div class="setrow">
+            <div><b>Follow the live conversation</b><small>Scroll to each new speech as it appears.</small></div><label
+                class="switch"><input type="checkbox" id="pAuto" aria-label="Follow conversation"><i></i></label>
+        </div>
+        <div class="setrow">
+            <div><b>Show phase tracker</b><small>The row of debate phases in the arena.</small></div><label
+                class="switch"><input type="checkbox" id="pPills" aria-label="Phase tracker"><i></i></label>
+        </div>
+        <p class="muted small">Three agents take part in every debate (PRO, CON and an AI Judge), each speaker gets one
+            minute per turn, and debates keep running in the background while you browse.</p>
+    </div>
+    <div class="panel">
+        <h3 class="sec">Agent memory</h3>
+        <p>Agents save short lessons after each debate and recall them in the next one. Right now there are <b>{{
+                counts.individual }}</b> personal and <b>{{ counts.shared }}</b> shared memories.</p>
+        <p class="muted small">Resetting clears these lessons only. Debates, results and statistics are never deleted.
+        </p>
+        <button class="btn danger" id="open">Reset all agents</button>
+    </div>
+    <div class="panel">
+        <h3 class="sec">Appearance</h3>
+        <div class="tabs" role="radiogroup" aria-label="Theme"><button class="tab" data-theme-choice="dark"
+                role="radio">Dark</button><button class="tab" data-theme-choice="light"
+                role="radio">Light</button><button class="tab" data-theme-choice="system" role="radio">Match my
+                device</button></div>
+        <h3 class="sec" style="margin-top:1.4rem">About</h3>
+        <dl class="info">
+            <dt>Application</dt>
+            <dd>AI Debate Arena {{ VERSION }}</dd>
+            <dt>Agents</dt>
+            <dd>{{ totals.agents }} permanent debaters</dd>
+            <dt>Debates saved</dt>
+            <dd>{{ totals.debates }} ({{ totals.completed }} completed)</dd>
+            <dt>Powered by</dt>
+            <dd>Groq language models, Flask and PostgreSQL</dd>
+        </dl>
+    </div>
+</section>
+<dialog id="dlg">
+    <div class="warn">{{ ic('warn') }}</div>
+    <h3>Reset all agents?</h3>
+    <p class="muted">This deletes every personal and shared memory. Debate history, results and statistics are kept.
+        This can't be undone.</p>
+    <div class="actions"><button class="btn ghost" id="cancel">Cancel reset</button><button class="btn danger"
+            id="confirm">Yes, reset memories</button></div>
+</dialog>
+{% endblock %}
+{% block scripts %}
+<script>
+    const $ = id => document.getElementById(id), dlg = $('dlg');
+    $('open').onclick = () => dlg.showModal(); $('cancel').onclick = () => dlg.close();
+    $('confirm').onclick = async () => { const r = await fetch('/api/memory/reset', { method: 'POST' }); dlg.close(); if (r.ok) location.reload(); else alert('Reset failed.') };
+    const bind = (id, key) => { const el = $(id); el.checked = localStorage.getItem(key) !== '0'; el.onchange = () => localStorage.setItem(key, el.checked ? '1' : '0') };
+    bind('pAuto', 'pref_autoscroll'); bind('pPills', 'pref_pills'); bind('sOn', 'snd_on');
+    const vol = $('sVol'); vol.value = Math.round(Sound.volume() * 100); const showVol = () => $('volTxt').textContent = vol.value + '%'; showVol();
+    vol.oninput = showVol; vol.onchange = () => { localStorage.setItem('snd_vol', vol.value); showVol() };
+    document.querySelectorAll('[data-snd]').forEach(b => b.onclick = () => { localStorage.setItem('snd_vol', vol.value); Sound.play(b.dataset.snd, { force: true }) });
+    const mark = () => document.querySelectorAll('[data-theme-choice]').forEach(b => { const on = b.dataset.themeChoice === (localStorage.getItem('theme') || 'dark'); b.classList.toggle('on', on); b.setAttribute('aria-checked', on) });
+    document.querySelectorAll('[data-theme-choice]').forEach(b => b.onclick = () => { let t = b.dataset.themeChoice; localStorage.setItem('theme', t); if (t === 'system') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'; document.documentElement.dataset.theme = t; mark() }); mark();
+</script>{% endblock %}

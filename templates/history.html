@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block title %}History{% endblock %}{% block content %}
+<div class="eyebrow">Archive</div>
+<h1>Debate history</h1>
+<div class="filters"><button class="pill on" data-f="all">All</button><button class="pill"
+        data-f="completed">Completed</button><button class="pill" data-f="live">Live</button><button class="pill"
+        data-f="paused">Paused</button><button class="pill" data-f="not-started">Not started</button>
+    <input id="q" placeholder="Search topic or agent…" aria-label="Search debates">
+</div>
+{% include "_debates.html" %}
+<div class="panel empty" id="none" hidden>
+    <h3>No debates match</h3>
+    <p>Try a different filter or search.</p>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+    let f = 'all'; const cards = [...document.querySelectorAll('#dlist .dcard')];
+    function run() { const q = document.getElementById('q').value.toLowerCase().trim(); let n = 0; cards.forEach(c => { const ok = (f === 'all' || c.dataset.status === f) && c.dataset.text.includes(q); c.hidden = !ok; n += ok }); document.getElementById('none').hidden = n > 0 || !cards.length }
+    document.querySelectorAll('.pill').forEach(p => p.onclick = () => { f = p.dataset.f; document.querySelectorAll('.pill').forEach(x => x.classList.toggle('on', x === p)); run() });
+    document.getElementById('q').oninput = run;
+</script>{% endblock %}

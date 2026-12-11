@@ -1,0 +1,48 @@
+{% extends "base.html" %}{% from "_ui.html" import ic %}{% block title %}New debate{% endblock %}{% block content %}
+<div class="eyebrow">Set the stage</div>
+<h1>New debate</h1>
+<section class="panel">
+    <h3><span class="step">1</span>Choose the motion</h3>
+    <div class="tabs"><button class="tab on" data-t="manual">Write my own</button><button class="tab" data-t="ai">Ask AI
+            for ideas</button></div>
+    <div id="manual"><label>Motion or question<input id="topic" maxlength="300"
+                placeholder="Should cities ban private cars from their centres?"></label></div>
+    <div id="ai" hidden><button class="btn ghost" id="cats">{{ ic('bolt') }}Suggest categories</button>
+        <div id="chips" class="chips"></div>
+        <div id="qs" class="qs"></div>
+    </div>
+</section>
+<section class="panel">
+    <h3><span class="step">2</span>Seat the speakers</h3>
+    <div class="seats">
+        {% for key,label in [('pro','PRO'),('con','CON'),('judge','AI Judge')] %}
+        <div class="seatpick">
+            <div class="row"><span data-av="{{ agents[loop.index0 % agents|length].name }}" data-size="48"
+                    id="av-{{ key }}"></span><span class="chip {{ 'judge' if key=='judge' else key }}">{{ label
+                    }}</span></div>
+            <label>Agent<select id="{{ key }}">{% for a in agents %}<option value="{{ a.id }}" data-name="{{ a.name }}">
+                        {{ a.name }}</option>{% endfor %}</select></label>
+        </div>{% endfor %}
+    </div>
+    <div class="actions" style="justify-content:flex-start"><button class="btn ghost" id="shuffle">Shuffle
+            roles</button></div>
+    <p class="muted small">All six agents debate the same way, so any agent can take any seat. Each seat needs a
+        different agent.</p>
+</section>
+<p id="err" class="err" role="alert"></p>
+<button class="btn big" id="start">{{ ic('play') }}Create debate</button>
+{% endblock %}
+{% block scripts %}
+<script>
+    const $ = id => document.getElementById(id); let source = 'manual';
+    const post = (u, b) => fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b || {}) }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Request failed'); return j });
+    const fail = e => { $('err').textContent = e.message };
+    function seat(k) { const o = $(k).selectedOptions[0]; $('av-' + k).innerHTML = Avatar.svg(o.dataset.name, 48) }
+    ['pro', 'con', 'judge'].forEach((k, i) => { $(k).selectedIndex = Math.min(i, $(k).options.length - 1); seat(k); $(k).onchange = () => seat(k) });
+    document.querySelectorAll('.tab').forEach(t => t.onclick = () => { document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t)); $('manual').hidden = t.dataset.t !== 'manual'; $('ai').hidden = t.dataset.t !== 'ai'; source = t.dataset.t === 'ai' ? 'ai_generated' : 'manual' });
+    $('topic').oninput = () => { source = document.querySelector('.tab.on').dataset.t === 'ai' ? 'ai_generated' : 'manual' };
+    $('cats').onclick = async () => { $('err').textContent = ''; $('cats').textContent = 'Thinking…'; try { const d = await post('/api/topics/categories'); $('chips').innerHTML = ''; d.categories.forEach(c => { const b = document.createElement('button'); b.className = 'chipbtn'; b.textContent = c; b.onclick = () => loadQs(c); $('chips').append(b) }) } catch (e) { fail(e) } $('cats').textContent = 'Suggest categories' };
+    async function loadQs(c) { $('qs').textContent = 'Writing questions…'; try { const d = await post('/api/topics/questions', { category: c }); $('qs').innerHTML = ''; d.questions.forEach(q => { const b = document.createElement('button'); b.className = 'q'; b.textContent = q; b.onclick = () => { $('topic').value = q; source = 'ai_generated'; document.querySelectorAll('.q').forEach(x => x.classList.toggle('on', x === b)); $('manual').hidden = false }; $('qs').append(b) }) } catch (e) { $('qs').textContent = ''; fail(e) } }
+    $('shuffle').onclick = () => { const o = [...$('pro').options].map(x => x.value).sort(() => Math.random() - .5);['pro', 'con', 'judge'].forEach((k, i) => { $(k).value = o[i]; seat(k) }) };
+    $('start').onclick = async () => { $('err').textContent = ''; try { const d = await post('/api/debates', { topic: $('topic').value, source, pro: $('pro').value, con: $('con').value, judge: $('judge').value }); location.href = '/arena/' + d.id } catch (e) { fail(e) } };
+</script>{% endblock %}
